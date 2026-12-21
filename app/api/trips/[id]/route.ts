@@ -53,16 +53,21 @@ export async function GET(
 
     if (!isAdmin && !isOwner && !isGuestMatch && !hasCheckoutAccess) {
       // Return limited public info for trip status page (no PII). The payment
-      // method and price let a guest's cash booking render as "Booking
-      // Received" instead of a card payment that never finishes.
+      // method lets a guest's cash booking render as "Booking Received"
+      // instead of a card payment that never finishes; the price, passenger
+      // count and pickup time fill the summary. Addresses and contact details
+      // stay private.
       return NextResponse.json({
         id: trip.id,
         tripNumber: trip.tripNumber,
         status: trip.status,
         paymentStatus: trip.paymentStatus,
         paymentMethod: trip.paymentMethod,
+        basePrice: trip.basePrice,
+        discountAmount: trip.discountAmount,
         total: trip.total,
         currency: trip.currency,
+        passengerCount: trip.passengerCount,
         pickupDateTime: trip.pickupDateTime,
         tariffPlan: trip.tariffPlan ? { name: trip.tariffPlan.name } : null,
       });

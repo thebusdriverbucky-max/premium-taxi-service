@@ -114,6 +114,8 @@ export default function TripDetailsPage({
 
   const isCash = trip.paymentMethod === "CASH";
   const isPaid = trip.paymentStatus === "PAID";
+  // The guest view only carries pickupDateTime; bookings set both fields.
+  const pickupAt = trip.scheduledAt ?? trip.pickupDateTime;
 
   return (
     <div className="min-h-screen bg-taxi-dark-navy text-white pt-32 pb-12">
@@ -150,7 +152,9 @@ export default function TripDetailsPage({
                 ? "Your booking has been registered. Please pay the driver upon arrival."
                 : (isPaid
                   ? "Thank you for your payment. Your ride is confirmed."
-                  : "We are verifying your payment. This page will update automatically."))
+                  : (keepPolling
+                    ? "We are verifying your payment. This page will update automatically."
+                    : "Payment confirmation is taking longer than usual. Refresh this page to check again.")))
               : `Current status of your booking is ${trip.status.toLowerCase().replace('_', ' ')}.`}
           </p>
         </div>
@@ -212,7 +216,7 @@ export default function TripDetailsPage({
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Date</p>
                   <div className="flex items-center text-sm">
                     <Calendar className="w-4 h-4 mr-2 text-taxi-gold-DEFAULT" />
-                    {trip.scheduledAt ? new Date(trip.scheduledAt).toLocaleDateString('en-GB', {
+                    {pickupAt ? new Date(pickupAt).toLocaleDateString('en-GB', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric'
@@ -223,7 +227,7 @@ export default function TripDetailsPage({
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Time</p>
                   <div className="flex items-center text-sm">
                     <Clock className="w-4 h-4 mr-2 text-taxi-gold-DEFAULT" />
-                    {trip.scheduledAt ? new Date(trip.scheduledAt).toLocaleTimeString('en-GB', {
+                    {pickupAt ? new Date(pickupAt).toLocaleTimeString('en-GB', {
                       hour: '2-digit',
                       minute: '2-digit'
                     }) : "N/A"}

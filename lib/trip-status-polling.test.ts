@@ -37,7 +37,7 @@ test("polling stops after a bounded number of attempts", () => {
   assert.ok(TRIP_MAX_POLLS * 3 <= 180, "the window stays within a few minutes");
 });
 
-test("a guest's limited trip view carries the payment method and price, not personal data", async () => {
+test("a guest's limited trip view carries the payment method, price and trip size, not personal data", async () => {
   const trip = {
     id: "trip-guest",
     tripNumber: "#2026-000042",
@@ -45,9 +45,17 @@ test("a guest's limited trip view carries the payment method and price, not pers
     status: "PENDING",
     paymentStatus: "PENDING",
     paymentMethod: "CASH",
+    basePrice: "42.00",
+    discountAmount: "3.50",
     total: "38.50",
     currency: "EUR",
+    passengerCount: 2,
     pickupDateTime: new Date("2027-01-10T08:00:00.000Z"),
+    scheduledAt: new Date("2027-01-10T08:00:00.000Z"),
+    flightNumber: "CY123",
+    notes: "Gate code 1234",
+    driverName: "Driver",
+    driverPhone: "+357 99 111111",
     passengerEmail: "guest@example.org",
     passengerName: "Guest Passenger",
     passengerPhone: "+357 99 000000",
@@ -79,8 +87,11 @@ test("a guest's limited trip view carries the payment method and price, not pers
     status: "PENDING",
     paymentStatus: "PENDING",
     paymentMethod: "CASH",
+    basePrice: "42.00",
+    discountAmount: "3.50",
     total: "38.50",
     currency: "EUR",
+    passengerCount: 2,
     pickupDateTime: "2027-01-10T08:00:00.000Z",
     tariffPlan: { name: "Standard" },
   });
