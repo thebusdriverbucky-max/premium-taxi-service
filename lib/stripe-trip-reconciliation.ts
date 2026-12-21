@@ -2,6 +2,7 @@ import {
   PaymentMethod,
   PaymentStatus,
   Prisma,
+  TripStatus,
   type Trip,
 } from "@prisma/client";
 import type Stripe from "stripe";
@@ -103,8 +104,22 @@ export async function reconcileCheckoutSession(
   };
 }
 
-export const RECONCILABLE_PAYMENT_STATUSES = [
-  PaymentStatus.UNPAID,
-  PaymentStatus.PENDING,
-  PaymentStatus.FAILED,
-] as const;
+// Checkout Sessions expire 24 hours after creation and Stripe retries webhooks
+// for up to three days, so a card trip older than a week can no longer change.
+export const RECONCILIATION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Trips the daily cron still has to check with Stripe. Expired checkouts are
+// final (FAILED and CANCELLED) and are left out, so abandoned checkouts never
+// pile up in front of a paid trip whose webhook and browser return were lost.
+export function reconciliationCandidatesWhere(now = new Date()): Prisma.TripWhereInput {
+  return {
+    paymentMethod: PaymentMethod.STRIPE,
+    stripeCheckoutSessionId: { not: null },
+    createdAt: { gte: new Date(now.getTime() - RECONCILIATION_WINDOW_MS) },
+    OR: [
+      { paymentStatus: { in: [PaymentStatus.UNPAID, PaymentStatus.PENDING] } },
+      // A declined attempt can still be paid while its session is open.
+      { paymentStatus: PaymentStatus.FAILED, status: { not: TripStatus.CANCELLED } },
+    ],
+  };
+}

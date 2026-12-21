@@ -108,8 +108,9 @@ destination and there is no mutating confirmation `GET` endpoint.
 
 The included `vercel.json` also schedules `/api/cron/reconcile-stripe` daily at
 04:15 UTC. Set `CRON_SECRET` so Vercel can authenticate that request. The cron
-checks unresolved Stripe trips in batches and recovers from a delayed or missed
-browser return/webhook, but it does not replace the webhook. It also cancels
+checks unresolved card trips from the last 7 days in batches of 50, oldest
+first, and skips checkouts that already expired. It recovers from a delayed or
+missed browser return/webhook, but it does not replace the webhook. It also cancels
 card bookings whose Stripe Checkout never started (older than one hour), so a
 failed attempt does not stay pending in the admin panel. Vercel Hobby cron
 jobs can run at most once per day and their execution time may vary, so payment

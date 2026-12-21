@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import {
   reconcileCheckoutSession,
-  RECONCILABLE_PAYMENT_STATUSES,
+  reconciliationCandidatesWhere,
 } from "@/lib/stripe-trip-reconciliation";
 import {
   ABANDONED_CHECKOUT_TRIP_MS,
@@ -29,11 +29,7 @@ export async function GET(request: NextRequest) {
   }
 
   const candidates = await db.trip.findMany({
-    where: {
-      paymentMethod: "STRIPE",
-      paymentStatus: { in: [...RECONCILABLE_PAYMENT_STATUSES] },
-      stripeCheckoutSessionId: { not: null },
-    },
+    where: reconciliationCandidatesWhere(),
     select: { id: true, stripeCheckoutSessionId: true },
     orderBy: { updatedAt: "asc" },
     take: BATCH_SIZE,
