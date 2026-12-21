@@ -192,6 +192,8 @@ Support Response Time: Within 2 hours for urgent inquiries`,
         },
       });
     }
+    // Public CMS pages are prerendered, including ones that were a 404 before.
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Error creating missing CMS pages:', error);

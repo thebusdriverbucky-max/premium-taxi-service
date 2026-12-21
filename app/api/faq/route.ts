@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { faqSchema } from "@/lib/validations/faq";
 import { z } from "zod";
 
@@ -23,6 +24,8 @@ export async function POST(request: NextRequest) {
     }
     const body = faqSchema.parse(await request.json());
     const item = await db.faqItem.create({ data: body });
+    // /faq is prerendered, so it keeps the old list until it is revalidated.
+    revalidatePath("/faq");
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
