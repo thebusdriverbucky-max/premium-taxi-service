@@ -152,7 +152,7 @@ export default function AdminAnalyticsPage() {
 
         {/* Popular Routes */}
         <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-6 lg:col-span-2">
-          <h2 className="text-xl font-semibold mb-6">Popular Routes</h2>
+          <h2 className="text-xl font-semibold mb-6">Popular Routes (last 90 days)</h2>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics.popularRoutes} layout="vertical">
