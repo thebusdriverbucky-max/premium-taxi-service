@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { LeaveReview } from "@/components/taxi/LeaveReview";
+import { shouldPollTrip, TRIP_POLL_INTERVAL_MS } from "@/lib/trip-status-polling";
 
 export default function TripDetailsPage({
   params,
@@ -78,15 +79,19 @@ export default function TripDetailsPage({
     }
   }, [sessionId, params.id, fetchTrip]);
 
+  const [polls, setPolls] = useState(0);
+  const keepPolling = shouldPollTrip(trip, polls);
+
   useEffect(() => {
-    if (!trip || trip.paymentStatus === "PAID" || trip.paymentStatus === "REFUNDED") return;
+    if (!keepPolling) return;
 
-    const interval = setInterval(() => {
+    const timer = setTimeout(() => {
+      setPolls((count) => count + 1);
       fetchTrip();
-    }, 3000);
+    }, TRIP_POLL_INTERVAL_MS);
 
-    return () => clearInterval(interval);
-  }, [trip, fetchTrip]);
+    return () => clearTimeout(timer);
+  }, [keepPolling, polls, fetchTrip]);
 
   if (loading) {
     return (
