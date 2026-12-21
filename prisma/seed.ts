@@ -13,6 +13,12 @@ const requiredPages = [
       "Tell customers about your taxi business, service area, drivers, and commitment to safe, reliable transportation.",
   },
   {
+    // /faq returns 404 without this page, and the footer and sitemap link to it.
+    slug: "faq",
+    title: "Frequently Asked Questions",
+    content: "Answers to common questions about booking, payment, and your ride.",
+  },
+  {
     slug: "terms",
     title: "Terms of Service",
     content:
