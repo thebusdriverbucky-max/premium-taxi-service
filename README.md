@@ -53,7 +53,10 @@ signs in with exactly that email address receives the admin role. There is no
 separate admin invite step, which keeps the setup short, but it means the order
 of steps matters:
 
-1. Set `ADMIN_EMAIL` to the address you will use as the site owner.
+1. Set `ADMIN_EMAIL` to the address you will use as the site owner. On hosts
+   other than Vercel (Netlify, Coolify, your own server), also set
+   `AUTH_TRUST_HOST=true`: without it sign-in fails and the server log shows
+   `UntrustedHost`.
 2. Deploy the site.
 3. **Immediately** open `/register` on the deployed site and create an account
    with exactly that email address.
@@ -231,9 +234,6 @@ than a day; paid Vercel plans can run the cron more often.
 3. Keep the Vercel functions and the database in the same region.
 4. Set Google Maps API quotas and a budget alert.
 5. Register the Stripe webhook as documented; the cron is only a backup.
-6. When self-hosting with `next start` instead of Vercel, set
-   `AUTH_TRUST_HOST=true`, or Auth.js rejects requests with an `UntrustedHost`
-   error and sign-in fails.
 
 ## Support
 
