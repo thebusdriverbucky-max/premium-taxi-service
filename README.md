@@ -53,10 +53,7 @@ signs in with exactly that email address receives the admin role. There is no
 separate admin invite step, which keeps the setup short, but it means the order
 of steps matters:
 
-1. Set `ADMIN_EMAIL` to the address you will use as the site owner. On hosts
-   other than Vercel (Netlify, Coolify, your own server), also set
-   `AUTH_TRUST_HOST=true`: without it sign-in fails and the server log shows
-   `UntrustedHost`.
+1. Set `ADMIN_EMAIL` to the address you will use as the site owner.
 2. Deploy the site.
 3. **Immediately** open `/register` on the deployed site and create an account
    with exactly that email address.
