@@ -72,5 +72,16 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "5.4.5"
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }
