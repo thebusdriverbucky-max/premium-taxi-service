@@ -13,8 +13,11 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
+  // Only what the form shows: its data travels to the browser, and a whole row
+  // would take the password hash along.
   const user = await db.user.findUnique({
     where: { id: session.user.id },
+    select: { name: true, email: true, role: true, createdAt: true },
   });
 
   if (!user) {

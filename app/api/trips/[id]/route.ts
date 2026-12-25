@@ -128,7 +128,8 @@ export async function PATCH(
       where: { id },
       data: updateData,
       include: {
-        user: true,
+        // Never the whole row: the answer goes to the browser.
+        user: { select: { id: true, name: true, email: true } },
         tariffPlan: true,
         driver: true,
       },

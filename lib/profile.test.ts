@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as jsx from 'react/jsx-runtime';
 import { redirect, unstable_rethrow } from 'next/navigation';
+import * as zod from 'zod';
 
 import { loadIsolated } from './test-support/load-isolated';
 
@@ -10,6 +11,10 @@ const stored = {
   id: 'user-1', name: 'Ann', email: 'ann@example.test', role: 'CUSTOMER',
   password: 'stored-hash', createdAt: new Date('2026-03-01T10:00:00.000Z'),
 };
+/** Answers like Prisma: with `select` only the named columns, otherwise the whole row. */
+const pick = (row: Record<string, unknown>, select?: Record<string, boolean>) =>
+  select ? Object.fromEntries(Object.keys(select).map(key => [key, row[key]])) : row;
+
 /** Runs a component without a browser. `state` holds its useState values in order. */
 function component(file: string, name: string, dependencies: Record<string, unknown>, globals: Record<string, unknown> = {}) {
   const state: unknown[] = [];
@@ -119,4 +124,32 @@ test('the profile form shows the reason, and its own words when the server canno
   const lost = await submit(async () => { throw new Error('Minified React error #441'); });
   assert.equal(lost.type, 'error');
   assert.match(lost.text, /Check your connection/);
+});
+
+test('the password hash never reaches the browser', async () => {
+  const page = loadIsolated('app/profile/page.tsx', {
+    'react/jsx-runtime': jsx,
+    '@/lib/auth': { auth: async () => ({ user: { id: stored.id } }) },
+    '@/lib/db': { db: { user: { findUnique: async ({ select }: any) => pick(stored, select) } } },
+    'next/navigation': { redirect },
+    './profile-actions': { ProfileActions: 'actions' },
+    '@/components/profile/profile-form': { ProfileForm: 'profile-form' },
+  });
+  const [form] = findAll(await page.default(), 'profile-form');
+  assert.deepEqual(Object.keys(form.props.user).sort(), ['createdAt', 'email', 'name', 'role']);
+
+  const route = loadIsolated('app/api/trips/[id]/route.ts', {
+    '@/lib/auth': { auth: async () => ({ user: { id: 'admin-1', role: 'ADMIN' } }) },
+    '@/lib/db': { db: { trip: {
+      findUnique: async () => ({ id: 'trip-1', status: 'PENDING' }),
+      update: async ({ include }: any) => ({ id: 'trip-1', status: 'PENDING', user: pick(stored, include.user.select) }),
+    } } },
+    'next/server': { NextResponse: { json: (body: unknown, init?: { status?: number }) => ({ body, status: init?.status ?? 200 }) } },
+    '@/lib/email-templates': {},
+    '@/lib/email': {},
+    zod,
+  });
+  const response = await route.PATCH({ json: async () => ({ driverName: 'Bob' }) }, { params: Promise.resolve({ id: 'trip-1' }) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(plain(response.body.user), { id: stored.id, name: stored.name, email: stored.email });
 });
