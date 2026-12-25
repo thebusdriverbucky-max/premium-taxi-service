@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db as prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -67,6 +68,9 @@ export async function POST(request: NextRequest) {
         isApproved: isAdmin ? (isApproved ?? false) : false,
       },
     });
+
+    // The home page is prerendered and shows the approved reviews.
+    if (review.isApproved) revalidatePath("/");
 
     return NextResponse.json(review, { status: 201 });
   } catch (error) {

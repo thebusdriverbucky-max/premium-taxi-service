@@ -76,3 +76,24 @@ test('creating missing CMS pages from the admin revalidates the public pages', a
   assert.ok(created.includes('faq'));
   assert.deepEqual(JSON.parse(JSON.stringify(revalidated)), [['/', 'layout']]);
 });
+
+test('a review that the office publishes itself revalidates the prerendered home page', async () => {
+  const send = async (role: string | null, body: object) => {
+    const revalidated: unknown[][] = [];
+    const route = loadIsolated('app/api/reviews/route.ts', {
+      '@/lib/auth': { auth: async () => (role ? { user: { role } } : null) },
+      '@/lib/db': { db: { taxiReview: { create: async ({ data }: any) => data } } },
+      '@/lib/rate-limit': { checkRateLimit: async () => ({ success: true }) },
+      'next/server': { NextResponse: { json: (value: unknown, init?: { status?: number }) => ({ body: value, status: init?.status ?? 200 }) } },
+      'next/cache': { revalidatePath: (...args: unknown[]) => { revalidated.push(args); } },
+      'isomorphic-dompurify': { sanitize: (text: string) => text },
+    });
+    const response = await route.POST({ headers: { get: () => null }, ...jsonRequest({ authorName: 'Ann', rating: 5, content: 'A clean and quiet car.', ...body }) });
+    assert.equal(response.status, 201);
+    return JSON.parse(JSON.stringify(revalidated));
+  };
+
+  assert.deepEqual(await send('ADMIN', { isApproved: true }), [['/']]);
+  assert.deepEqual(await send('ADMIN', { isApproved: false }), []);
+  assert.deepEqual(await send(null, { isApproved: true }), [], 'a guest cannot publish a review');
+});
