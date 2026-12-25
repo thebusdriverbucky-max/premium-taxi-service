@@ -130,13 +130,15 @@ export function Navbar() {
                 <User className="w-6 h-6 text-white" />
               </button>
 
-              {/* User Dropdown */}
+              {/* User Dropdown. No prefetching here: an answer that arrives after "Sign Out"
+                  would bring the session cookie back. */}
               {isUserMenuOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-taxi-dark-navy rounded-md shadow-xl py-1 border border-taxi-gold-DEFAULT/20">
                   {session ? (
                     <>
                       <Link
                         href="/profile"
+                        prefetch={false}
                         className="block px-4 py-2 text-base text-gray-300 hover:text-taxi-gold-DEFAULT hover:bg-white/5"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
@@ -145,6 +147,7 @@ export function Navbar() {
                       {session.user.role === "ADMIN" && (
                         <Link
                           href="/admin"
+                          prefetch={false}
                           className="block px-4 py-2 text-base text-gray-300 hover:text-taxi-gold-DEFAULT hover:bg-white/5"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
@@ -153,6 +156,7 @@ export function Navbar() {
                       )}
                       <Link
                         href="/trips"
+                        prefetch={false}
                         className="block px-4 py-2 text-base text-gray-300 hover:text-taxi-gold-DEFAULT hover:bg-white/5"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
@@ -169,6 +173,7 @@ export function Navbar() {
                     <>
                       <Link
                         href={`/login?callbackUrl=${pathname}`}
+                        prefetch={false}
                         className="block px-4 py-2 text-base text-gray-300 hover:text-taxi-gold-DEFAULT hover:bg-white/5"
                         onClick={() => setIsUserMenuOpen(false)}
                       >

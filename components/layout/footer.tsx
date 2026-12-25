@@ -12,6 +12,8 @@ export function Footer() {
   const storeName = settings?.companyName || 'Taxi Service';
   const copyright = settings?.footerCopyright || `© ${year} ${storeName}. All rights reserved.`;
 
+  // prefetch={false}: the footer is on every page, and Next.js would otherwise ask
+  // the server for all six pages, two requests each, on every page view.
   return (
     <footer className="bg-taxi-dark-navy text-gray-300 border-t border-white/10">
       <div className="container mx-auto px-4 py-12">
@@ -19,17 +21,17 @@ export function Footer() {
           <div>
             <h3 className="text-white font-bold mb-4">About</h3>
             <ul className="space-y-2">
-              <li><Link href="/about" className="hover:text-white">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
-              <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
+              <li><Link href="/about" prefetch={false} className="hover:text-white">About Us</Link></li>
+              <li><Link href="/contact" prefetch={false} className="hover:text-white">Contact</Link></li>
+              <li><Link href="/faq" prefetch={false} className="hover:text-white">FAQ</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="text-white font-bold mb-4">Legal</h3>
             <ul className="space-y-2">
-              <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
-              <li><Link href="/terms" className="hover:text-white">Terms</Link></li>
-              <li><Link href="/cookies" className="hover:text-white">Cookies</Link></li>
+              <li><Link href="/privacy" prefetch={false} className="hover:text-white">Privacy</Link></li>
+              <li><Link href="/terms" prefetch={false} className="hover:text-white">Terms</Link></li>
+              <li><Link href="/cookies" prefetch={false} className="hover:text-white">Cookies</Link></li>
             </ul>
           </div>
           <div>
