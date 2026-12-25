@@ -6,6 +6,10 @@ const nextConfig = {
     // Otherwise Next.js looks for lock files and takes the topmost folder with one, for example your home folder.
     root: __dirname,
   },
+  experimental: {
+    // Saving the cache of `npm run dev` to disk doubles its memory for a moment, from 1.4 to 2.8 GB.
+    turbopackFileSystemCacheForDev: false,
+  },
   images: {
     remotePatterns: [
       {

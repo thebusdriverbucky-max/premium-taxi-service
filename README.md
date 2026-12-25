@@ -16,7 +16,7 @@ The platform is optimized for growth from day one: automated SEO generation and 
 
 ## Technical Stack & Infrastructure
 
-- ⚡ **Framework:** Next.js 14 (App Router) & TypeScript
+- ⚡ **Framework:** Next.js 16 (App Router), React 19 & TypeScript
 - 🗄️ **Database:** PostgreSQL with Prisma ORM
 - 💳 **Payments:** Stripe Integration (PCI-compliant) + Cash on Arrival support
 - 🔐 **Authentication:** NextAuth v5 (Email/Password, with optional Google sign-in)
@@ -42,9 +42,12 @@ To set up, run, and deploy this project, please refer to our official guides:
 Use Node.js 22 (the exact tested release is recorded in `.nvmrc`) and npm 10.
 Install the committed dependency graph with `npm ci`; keep `package-lock.json`
 with the purchased source. The included Template CI workflow installs from the
-lockfile, runs tests and TypeScript, rehearses the production database build
+lockfile, runs tests, TypeScript and ESLint, rehearses the production database build
 contract on PostgreSQL 16, repeats the safe bootstrap, and rejects
 migration/schema drift.
+
+`AGENTS.md` is written by Next.js itself: it tells AI coding tools to read the
+documentation of the installed version, which is newer than what they learned.
 
 ## Admin account setup (do this right after the first deploy)
 
