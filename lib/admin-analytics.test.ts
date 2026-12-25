@@ -3,7 +3,10 @@ import test from "node:test";
 
 import { Prisma } from "@prisma/client";
 
+import * as jsx from "react/jsx-runtime";
+
 import { getAdminAnalytics, POPULAR_ROUTES_WINDOW_DAYS } from "./admin-analytics";
+import { loadIsolated } from "./test-support/load-isolated";
 
 type AnalyticsClient = Parameters<typeof getAdminAnalytics>[0];
 
@@ -166,4 +169,24 @@ test("getAdminAnalytics runs its queries in parallel", async () => {
 
   await Promise.race([getAdminAnalytics(client, NOW), timeout]);
   assert.equal(started, expectedQueries);
+});
+
+test("a reload of the analytics page waits for the session instead of leaving", () => {
+  const open = (session: object | null, status: string) => {
+    const redirects: string[] = [];
+    const page = loadIsolated("app/(dashboard)/admin/analytics/page.tsx", {
+      react: { useState: (initial: unknown) => [initial, () => {}], useEffect() {} },
+      "react/jsx-runtime": jsx,
+      "next-auth/react": { useSession: () => ({ data: session, status }) },
+      "next/navigation": { redirect: (url: string) => { redirects.push(url); } },
+      recharts: {},
+    });
+    page.default();
+    return redirects;
+  };
+
+  assert.deepEqual(open(null, "loading"), []);
+  assert.deepEqual(open({ user: { role: "ADMIN" } }, "authenticated"), []);
+  assert.deepEqual(open({ user: { role: "CUSTOMER" } }, "authenticated"), ["/"]);
+  assert.deepEqual(open(null, "unauthenticated"), ["/"]);
 });

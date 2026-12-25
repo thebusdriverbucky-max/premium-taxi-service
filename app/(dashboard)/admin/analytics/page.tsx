@@ -35,11 +35,12 @@ interface Analytics {
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8", "#82ca9d"];
 
 export default function AdminAnalyticsPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
 
-  if (session?.user?.role !== "ADMIN") {
+  // Right after a page reload the session is still on its way.
+  if (status !== "loading" && session?.user?.role !== "ADMIN") {
     redirect("/");
   }
 
