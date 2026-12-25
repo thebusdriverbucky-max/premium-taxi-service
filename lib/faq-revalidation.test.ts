@@ -86,7 +86,6 @@ test('a review that the office publishes itself revalidates the prerendered home
       '@/lib/rate-limit': { checkRateLimit: async () => ({ success: true }) },
       'next/server': { NextResponse: { json: (value: unknown, init?: { status?: number }) => ({ body: value, status: init?.status ?? 200 }) } },
       'next/cache': { revalidatePath: (...args: unknown[]) => { revalidated.push(args); } },
-      'isomorphic-dompurify': { sanitize: (text: string) => text },
     });
     const response = await route.POST({ headers: { get: () => null }, ...jsonRequest({ authorName: 'Ann', rating: 5, content: 'A clean and quiet car.', ...body }) });
     assert.equal(response.status, 201);
@@ -96,4 +95,27 @@ test('a review that the office publishes itself revalidates the prerendered home
   assert.deepEqual(await send('ADMIN', { isApproved: true }), [['/']]);
   assert.deepEqual(await send('ADMIN', { isApproved: false }), []);
   assert.deepEqual(await send(null, { isApproved: true }), [], 'a guest cannot publish a review');
+});
+
+test('a review is stored the way the customer wrote it, and only a text of 10 to 500 characters', async () => {
+  const stored: string[] = [];
+  const route = loadIsolated('app/api/reviews/route.ts', {
+    '@/lib/auth': { auth: async () => null },
+    '@/lib/db': { db: { taxiReview: { create: async ({ data }: any) => { stored.push(data.content); return data; } } } },
+    '@/lib/rate-limit': { checkRateLimit: async () => ({ success: true }) },
+    'next/server': { NextResponse: { json: (value: unknown, init?: { status?: number }) => ({ body: value, status: init?.status ?? 200 }) } },
+    'next/cache': { revalidatePath: () => {} },
+  });
+  const send = async (content: unknown) =>
+    (await route.POST({ headers: { get: () => null }, ...jsonRequest({ authorName: 'Ann', rating: 5, content }) })).status;
+
+  // Pages show the text through React, which escapes it: "<3" must not turn into "&lt;3".
+  const texts = ['I <3 this taxi & the driver', '<b>Best</b> taxi in town'];
+  for (const text of texts) assert.equal(await send(text), 201);
+  assert.deepEqual(stored, texts);
+
+  for (const content of [undefined, '', 'Too short', 'x'.repeat(501), { text: 'not a text' }]) {
+    assert.equal(await send(content), 400);
+  }
+  assert.equal(stored.length, texts.length);
 });

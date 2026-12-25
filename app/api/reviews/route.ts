@@ -39,14 +39,12 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { authorName, rating, content, tripId, authorImage, tripType, isApproved } = body;
 
-    const DOMPurify = require('isomorphic-dompurify');
-    const sanitizedContent = DOMPurify.sanitize(content);
-
-    if (!authorName || !sanitizedContent || !rating) {
+    // The text is stored as written. Pages show it as text, so React escapes any markup in it.
+    if (!authorName || typeof content !== "string" || !content || !rating) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    if (!isAdmin && (sanitizedContent.length < 10 || sanitizedContent.length > 500)) {
+    if (!isAdmin && (content.length < 10 || content.length > 500)) {
       return NextResponse.json({ error: "Invalid content length" }, { status: 400 });
     }
 
@@ -63,7 +61,7 @@ export async function POST(request: NextRequest) {
         authorName,
         authorImage,
         rating: Math.min(5, Math.max(1, parseInt(rating))),
-        content: sanitizedContent,
+        content,
         tripType,
         isApproved: isAdmin ? (isApproved ?? false) : false,
       },
