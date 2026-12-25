@@ -17,13 +17,14 @@ const adminTripUpdateSchema = z.object({
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
+    const { id } = await params;
 
     const trip = await db.trip.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         tariffPlan: true,
         vehicle: true,
@@ -85,7 +86,7 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -98,8 +99,9 @@ export async function PATCH(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    const { id } = await params;
     const trip = await db.trip.findUnique({
-      where: { id: params.id },
+      where: { id },
     });
 
     if (!trip) {
@@ -123,7 +125,7 @@ export async function PATCH(
     if (driverId !== undefined) updateData.driverId = driverId || null;
 
     const updatedTrip = await db.trip.update({
-      where: { id: params.id },
+      where: { id },
       data: updateData,
       include: {
         user: true,

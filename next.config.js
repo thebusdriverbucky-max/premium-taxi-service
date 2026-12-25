@@ -2,8 +2,11 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: {
+    // Otherwise Next.js looks for lock files and takes the topmost folder with one, for example your home folder.
+    root: __dirname,
+  },
   images: {
-    domains: ["res.cloudinary.com", "localhost", "i.imgur.com"],
     remotePatterns: [
       {
         protocol: "https",
@@ -23,6 +26,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "i.imgur.com",
+      },
+      {
+        protocol: "http",
         hostname: "i.imgur.com",
       },
     ],

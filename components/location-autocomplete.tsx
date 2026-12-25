@@ -34,7 +34,7 @@ export default function LocationAutocomplete({ label, placeholder, value, onChan
   const [providerError, setProviderError] = useState<string>();
   const predictions = useRef(latestRequest());
   const details = useRef(latestRequest());
-  const session = useRef<google.maps.places.AutocompleteSessionToken>();
+  const session = useRef<google.maps.places.AutocompleteSessionToken | undefined>(undefined);
   const currentValue = useRef(value);
   currentValue.current = value;
 

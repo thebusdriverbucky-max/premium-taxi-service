@@ -4,17 +4,18 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
     if (!session?.user?.id || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const { id } = await params;
     const body = await request.json();
     const { name, phone, email, photoUrl, licenseNumber, isActive, notes } = body;
     const driver = await db.driver.update({
-      where: { id: params.id },
+      where: { id },
       data: { name, phone, email, photoUrl, licenseNumber, isActive, notes },
     });
     return NextResponse.json(driver);
@@ -25,16 +26,17 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
     if (!session?.user?.id || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const { id } = await params;
     // Soft delete — deactivate instead of removing
     await db.driver.update({
-      where: { id: params.id },
+      where: { id },
       data: { isActive: false },
     });
     return NextResponse.json({ success: true });

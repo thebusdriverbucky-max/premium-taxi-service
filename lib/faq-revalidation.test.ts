@@ -37,7 +37,7 @@ const jsonRequest = (body: unknown) => ({ json: async () => body });
 
 test('admin FAQ create, update and delete revalidate the prerendered /faq page', async () => {
   const routes = loadFaqRoutes('ADMIN');
-  const params = { params: { id: FAQ_ID } };
+  const params = { params: Promise.resolve({ id: FAQ_ID }) };
 
   assert.equal((await routes.list.POST(jsonRequest({ question: 'Do you take cards?', answer: 'Yes.' }))).status, 201);
   assert.equal((await routes.item.PATCH(jsonRequest({ isVisible: false }), params)).status, 200);
@@ -50,11 +50,11 @@ test('admin FAQ create, update and delete revalidate the prerendered /faq page',
 test('rejected FAQ writes do not revalidate anything', async () => {
   const guest = loadFaqRoutes(null);
   assert.equal((await guest.list.POST(jsonRequest({ question: 'Q', answer: 'A' }))).status, 403);
-  assert.equal((await guest.item.DELETE(jsonRequest(null), { params: { id: FAQ_ID } })).status, 403);
+  assert.equal((await guest.item.DELETE(jsonRequest(null), { params: Promise.resolve({ id: FAQ_ID }) })).status, 403);
 
   const admin = loadFaqRoutes('ADMIN');
   assert.equal((await admin.list.POST(jsonRequest({ question: '', answer: 'A' }))).status, 400);
-  assert.equal((await admin.item.PATCH(jsonRequest({}), { params: { id: FAQ_ID } })).status, 400);
+  assert.equal((await admin.item.PATCH(jsonRequest({}), { params: Promise.resolve({ id: FAQ_ID }) })).status, 400);
 
   assert.deepEqual(guest.writes.concat(admin.writes), []);
   assert.equal(guest.revalidated.length + admin.revalidated.length, 0);

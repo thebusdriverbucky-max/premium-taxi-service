@@ -76,7 +76,7 @@ test("a guest's limited trip view carries the payment method, price and trip siz
 
   const response = await route.GET(
     { nextUrl: { searchParams: new URLSearchParams() } },
-    { params: { id: trip.id } },
+    { params: Promise.resolve({ id: trip.id }) },
   );
 
   assert.equal(response.status, 200);

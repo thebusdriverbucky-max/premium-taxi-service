@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { use, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
@@ -27,8 +27,9 @@ import { shouldPollTrip, TRIP_POLL_INTERVAL_MS } from "@/lib/trip-status-polling
 export default function TripDetailsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = use(params);
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
   const [trip, setTrip] = useState<any>(null);
@@ -41,7 +42,7 @@ export default function TripDetailsPage({
   const fetchTrip = useCallback(async () => {
     try {
       const query = sessionId ? `?session_id=${encodeURIComponent(sessionId)}` : "";
-      const res = await fetch(`/api/trips/${params.id}${query}`);
+      const res = await fetch(`/api/trips/${id}${query}`);
       if (!res.ok) {
         if (res.status === 404) throw new Error("Trip not found");
         throw new Error("Failed to fetch trip");
@@ -53,20 +54,20 @@ export default function TripDetailsPage({
     } finally {
       setLoading(false);
     }
-  }, [params.id, sessionId]);
+  }, [id, sessionId]);
 
   useEffect(() => {
     fetchTrip();
   }, [fetchTrip]);
 
   useEffect(() => {
-    if (sessionId && params.id) {
+    if (sessionId && id) {
       const confirmPayment = async () => {
         try {
           const res = await fetch("/api/stripe/confirm", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sessionId, tripId: params.id }),
+            body: JSON.stringify({ sessionId, tripId: id }),
           });
           if (res.ok) {
             fetchTrip();
@@ -77,7 +78,7 @@ export default function TripDetailsPage({
       };
       confirmPayment();
     }
-  }, [sessionId, params.id, fetchTrip]);
+  }, [sessionId, id, fetchTrip]);
 
   const [polls, setPolls] = useState(0);
   const keepPolling = shouldPollTrip(trip, polls);

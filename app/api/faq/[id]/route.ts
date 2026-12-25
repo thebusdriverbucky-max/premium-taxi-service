@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { faqIdSchema, faqUpdateSchema } from "@/lib/validations/faq";
 import { z } from "zod";
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (session?.user?.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    const id = faqIdSchema.parse(params.id);
+    const id = faqIdSchema.parse((await params).id);
     const body = faqUpdateSchema.parse(await req.json());
     const item = await db.faqItem.update({ where: { id }, data: body });
     revalidatePath("/faq");
@@ -21,11 +21,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (session?.user?.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    const id = faqIdSchema.parse(params.id);
+    const id = faqIdSchema.parse((await params).id);
     await db.faqItem.delete({ where: { id } });
     revalidatePath("/faq");
     return NextResponse.json({ success: true });

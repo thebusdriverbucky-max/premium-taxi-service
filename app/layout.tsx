@@ -82,7 +82,9 @@ export default async function RootLayout({
   const siteLang = settings?.siteLang || "en";
 
   return (
-    <html lang={siteLang} suppressHydrationWarning>
+    // The attribute keeps page changes instant while globals.css scrolls smoothly
+    // to places within a page.
+    <html lang={siteLang} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={inter.className}>
         <SessionProvider>
           <SettingsProvider initialSettings={settings} cardPaymentsConfigured={isStripeConfigured()}>

@@ -230,7 +230,7 @@ test('status-change route sends friendly labels, human booking reference and ass
     '@/lib/email': { sendEmail: async (payload: any) => { deliveries.push(payload); return { id: 'test' }; } },
     zod,
   });
-  const patch = (data: any) => route.PATCH({ json: async () => data }, { params: { id: trip.id } });
+  const patch = (data: any) => route.PATCH({ json: async () => data }, { params: Promise.resolve({ id: trip.id }) });
   assert.equal((await patch({ status: 'CONFIRMED' })).status, 200);
   assert.equal(deliveries.length, 1);
   assert.match(deliveries[0].subject, /Trip #TRP-42 — Confirmed/);

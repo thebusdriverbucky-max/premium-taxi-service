@@ -49,7 +49,9 @@ jobs:
       - run: npm ci
       - run: npm run manifest:validate
       - run: npm test
+      - run: npx next typegen
       - run: npx tsc --noEmit --incremental false
+      - run: npm run lint
       - name: Clean production deployment contract
         run: npm run build
       - name: Bootstrap is repeatable
