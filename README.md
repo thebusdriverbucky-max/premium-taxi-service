@@ -183,9 +183,9 @@ your hosting, region and traffic will differ.
   browser returns produced one trip per booking, one payment settlement and
   one email per message. Booking numbers can skip a value when duplicate
   submissions race.
-- **Pages:** about 120 home page views per second per core when self-hosted.
+- **Pages:** about 140 home page views per second per core when self-hosted.
   On Vercel the public pages are prerendered. Every page view also runs the
-  middleware (license check and session), about 3.5 ms of CPU each.
+  middleware (license check and session), about 5 ms of CPU each.
 - **Trip status page:** it checks the payment status every 3 seconds only while
   a card payment is in progress, and stops after 2 minutes.
 
