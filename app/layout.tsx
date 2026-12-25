@@ -12,6 +12,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { TopContactBar } from "@/components/top-contact-bar";
 import { Analytics } from "@vercel/analytics/react";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { db as prisma } from "@/lib/db";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -38,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteDescription = settings?.heroSubtitle || "Reliable airport transfers & city rides. Professional drivers, fixed prices.";
   const faviconUrl = settings?.faviconUrl || "https://i.imgur.com/udCYp7c.png";
   const ogImageUrl = settings?.ogImageUrl || faviconUrl;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://taxi-project.vercel.app";
+  const siteUrl = getAppBaseUrl();
 
   return {
     title: {
@@ -52,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: settings?.siteLang === "ru" ? "ru_RU" : "en_US",
-      url: siteUrl,
+      ...(siteUrl ? { url: siteUrl } : {}),
       title: siteName,
       description: siteDescription,
       images: [{ url: ogImageUrl }],

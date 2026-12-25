@@ -1,12 +1,15 @@
 import { MetadataRoute } from "next";
+import { getAppBaseUrl } from "@/lib/app-url";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getAppBaseUrl();
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api", "/dashboard", "/_next"],
+      // /_next stays open: search engines need the styles and scripts to see the page.
+      disallow: ["/admin", "/api", "/dashboard"],
     },
-    sitemap: "https://taxi-project.vercel.app/sitemap.xml",
+    ...(baseUrl ? { sitemap: `${baseUrl}/sitemap.xml` } : {}),
   };
 }
