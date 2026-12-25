@@ -5,6 +5,11 @@ import { redirect, unstable_rethrow } from 'next/navigation';
 
 import { loadIsolated } from './test-support/load-isolated';
 
+const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+const stored = {
+  id: 'user-1', name: 'Ann', email: 'ann@example.test', role: 'CUSTOMER',
+  password: 'stored-hash', createdAt: new Date('2026-03-01T10:00:00.000Z'),
+};
 /** Runs a component without a browser. `state` holds its useState values in order. */
 function component(file: string, name: string, dependencies: Record<string, unknown>, globals: Record<string, unknown> = {}) {
   const state: unknown[] = [];
@@ -60,4 +65,58 @@ test('a deletion that really failed is reported', async () => {
   const { alerts, pressed } = pressDelete(new Error('no connection'));
   await pressed;
   assert.deepEqual(alerts, ['Failed to delete account']);
+});
+
+function profileActions(options: { user?: object | null; session?: object | null; passwordMatches?: boolean } = {}) {
+  const writes: any[] = [];
+  const { user = stored, session = { user: { id: stored.id } }, passwordMatches = true } = options;
+  const actions = loadIsolated('app/profile/actions.ts', {
+    '@/lib/auth': { auth: async () => session, signOut: async () => assert.fail('nobody asked to sign out') },
+    '@/lib/db': { db: { user: { findUnique: async () => user, update: async ({ data }: any) => { writes.push(data); } } } },
+    bcryptjs: { __esModule: true, default: { compare: async () => passwordMatches, hash: async (value: string) => `hash of ${value}` } },
+    'next/cache': { revalidatePath() {} },
+  });
+  return { updateProfile: actions.updateProfile as (data: object) => Promise<unknown>, writes };
+}
+
+test('refused profile changes return a readable reason and write nothing', async () => {
+  const change = { name: 'Ann', currentPassword: 'mistyped', newPassword: 'new-password-1' };
+  const cases: Array<[Parameters<typeof profileActions>[0], object, RegExp]> = [
+    [{ passwordMatches: false }, change, /^Invalid current password$/],
+    [{}, { ...change, newPassword: 'short' }, /at least 8 characters/],
+    [{}, { ...change, currentPassword: undefined }, /Current password is required/],
+    [{ user: { ...stored, password: null } }, change, /signs in with Google/],
+    [{ session: null }, change, /sign in again/],
+    [{ user: null }, change, /sign in again/],
+  ];
+  for (const [options, data, reason] of cases) {
+    const { updateProfile, writes } = profileActions(options);
+    const result = plain(await updateProfile(data));
+    assert.equal(result.success, false);
+    assert.match(result.error, reason);
+    assert.deepEqual(writes, []);
+  }
+
+  const { updateProfile, writes } = profileActions();
+  assert.deepEqual(plain(await updateProfile(change)), { success: true });
+  assert.deepEqual(plain(writes), [{ name: 'Ann', password: 'hash of new-password-1' }]);
+});
+
+test('the profile form shows the reason, and its own words when the server cannot be reached', async () => {
+  const submit = async (updateProfile: () => Promise<unknown>) => {
+    const form = component('components/profile/profile-form.tsx', 'ProfileForm', {
+      '@/app/profile/actions': { updateProfile },
+      'next/navigation': { useRouter: () => ({ refresh() {} }) },
+    });
+    await findAll(form.render({ user: stored }), 'form')[0].props.onSubmit({ preventDefault() {} });
+    const [isLoading, message] = form.state;
+    assert.equal(isLoading, false);
+    return plain(message);
+  };
+
+  assert.deepEqual(await submit(async () => ({ success: false, error: 'Invalid current password' })), { type: 'error', text: 'Invalid current password' });
+  assert.deepEqual(await submit(async () => ({ success: true })), { type: 'success', text: 'Profile updated successfully' });
+  const lost = await submit(async () => { throw new Error('Minified React error #441'); });
+  assert.equal(lost.type, 'error');
+  assert.match(lost.text, /Check your connection/);
 });

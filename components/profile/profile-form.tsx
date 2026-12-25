@@ -45,11 +45,15 @@ export function ProfileForm({ user }: ProfileFormProps) {
     }
 
     try {
-      await updateProfile({
+      const result = await updateProfile({
         name: formData.name,
         currentPassword: formData.currentPassword || undefined,
         newPassword: formData.newPassword || undefined,
       });
+      if (!result.success) {
+        setMessage({ type: "error", text: result.error });
+        return;
+      }
       setMessage({ type: "success", text: "Profile updated successfully" });
       setFormData((prev) => ({
         ...prev,
@@ -58,8 +62,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
         confirmPassword: "",
       }));
       router.refresh();
-    } catch (error: any) {
-      setMessage({ type: "error", text: error.message || "Failed to update profile" });
+    } catch {
+      setMessage({ type: "error", text: "Could not save your changes. Check your connection and try again." });
     } finally {
       setIsLoading(false);
     }

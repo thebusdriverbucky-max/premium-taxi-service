@@ -7,14 +7,22 @@ import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 
+export type UpdateProfileResult = { success: true } | { success: false; error: string };
+
+// Refusals the customer should read are returned, not thrown: Next.js hides the
+// message of a thrown server action error in production builds.
+function refuse(error: string): UpdateProfileResult {
+  return { success: false, error };
+}
+
 export async function updateProfile(data: {
   name?: string;
   currentPassword?: string;
   newPassword?: string;
-}) {
+}): Promise<UpdateProfileResult> {
   const session = await auth();
   if (!session?.user) {
-    throw new Error("Unauthorized");
+    return refuse("Your session has ended. Please sign in again.");
   }
 
   const user = await db.user.findUnique({
@@ -22,7 +30,7 @@ export async function updateProfile(data: {
   });
 
   if (!user) {
-    throw new Error("User not found");
+    return refuse("Your session has ended. Please sign in again.");
   }
 
   const updateData: any = {};
@@ -33,20 +41,20 @@ export async function updateProfile(data: {
 
   if (data.newPassword) {
     if (data.newPassword.length < 8) {
-      throw new Error("New password must be at least 8 characters");
+      return refuse("New password must be at least 8 characters");
     }
 
     if (!data.currentPassword) {
-      throw new Error("Current password is required to set a new password");
+      return refuse("Current password is required to set a new password");
     }
 
     if (!user.password) {
-      throw new Error("Cannot change password for OAuth users");
+      return refuse("This account signs in with Google and has no password to change");
     }
 
     const isValid = await bcrypt.compare(data.currentPassword, user.password);
     if (!isValid) {
-      throw new Error("Invalid current password");
+      return refuse("Invalid current password");
     }
 
     const hashedPassword = await bcrypt.hash(data.newPassword, 10);
