@@ -184,8 +184,8 @@ your hosting, region and traffic will differ.
   one email per message. Booking numbers can skip a value when duplicate
   submissions race.
 - **Pages:** about 140 home page views per second per core when self-hosted.
-  On Vercel the public pages are prerendered. Every page view also runs the
-  middleware (license check and session), about 5 ms of CPU each.
+  On Vercel the public pages are prerendered. Every page view also runs
+  `proxy.ts` (license check and session), about 5 ms of CPU each.
 - **Trip status page:** it checks the payment status every 3 seconds only while
   a card payment is in progress, and stops after 2 minutes.
 
@@ -244,4 +244,9 @@ Questions, setup problems, or an admin account you did not create:
 
 ## License Configuration
 
-All configuration values (including `LICENSE_KEY`, `LICENSE_PRODUCT`, or any other license-related keys) will be sent directly to your email address immediately after purchase. Simply paste them into your environment variables when configuring the project!
+Your `LICENSE_KEY` arrives by email right after the purchase. Paste it into your
+environment variables; the license needs no other setting.
+
+The site checks the key with our license server about once an hour. If the
+server cannot be reached, the site keeps working. Without a valid key visitors
+see the page "License Required" instead of the site.
