@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Mail, Chrome } from "lucide-react";
+import { safeCallbackUrl } from "@/lib/safe-callback-url";
 import { useGoogleSignInEnabled } from "./use-google-sign-in";
 
 const loginSchema = z.object({
@@ -22,7 +23,6 @@ type LoginInput = z.infer<typeof loginSchema>;
 export default function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
   const registered = searchParams.get("registered");
   const googleEnabled = useGoogleSignInEnabled();
   const [loading, setLoading] = useState(false);
@@ -34,6 +34,8 @@ export default function LoginContent() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });
+
+  const getCallbackUrl = () => safeCallbackUrl(searchParams.get("callbackUrl"), window.location.origin);
 
   const onSubmit = async (data: LoginInput) => {
     setLoading(true);
@@ -48,7 +50,7 @@ export default function LoginContent() {
       if (result?.error) {
         setError("Invalid email or password");
       } else {
-        router.push(callbackUrl);
+        router.push(getCallbackUrl());
       }
     } catch (err) {
       setError("An error occurred during login");
@@ -58,7 +60,7 @@ export default function LoginContent() {
   };
 
   const handleOAuthSignIn = (provider: "google") => {
-    signIn(provider, { callbackUrl });
+    signIn(provider, { callbackUrl: getCallbackUrl() });
   };
 
   return (
