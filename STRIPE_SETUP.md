@@ -153,5 +153,3 @@ Presence checks do not validate credentials, mode, webhook registration, or
 provider connectivity. Complete a test-mode payment and verify webhook delivery
 before enabling real payments. After changing deployment environment settings,
 restart or redeploy; do not change the deployment marker for existing payments.
-See the [bugfix and runtime-contract report](BUGFIX_REPORT.md) for regression
-coverage and remaining manual checks.
