@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import {
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
     }).then(user => user?.id ?? null);
 
     const body = await request.json();
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL;
+    const baseUrl = getAppBaseUrl();
     if (!baseUrl) {
       return NextResponse.json({ error: "Application URL is not configured" }, { status: 503 });
     }

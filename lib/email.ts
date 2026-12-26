@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { getAppBaseUrl } from './app-url';
 import {
   buildAdminEmailHtml,
   buildCustomerEmailHtml,
@@ -97,7 +98,7 @@ export const sendOrderConfirmationEmail = async (
     subject: `Booking Received #${orderData.orderNumber}`,
     html: getOrderConfirmationEmailHtml({
       ...orderData, storeName, supportEmail,
-      storeUrl: process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || '',
+      storeUrl: getAppBaseUrl() ?? '',
     }),
     replyTo: supportEmail || undefined,
   });

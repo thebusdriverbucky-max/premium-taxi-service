@@ -20,7 +20,7 @@ function tripsApi(options: { admin?: boolean; total?: number } = {}) {
         count: async (args: any) => { calls.count.push(args); return options.total ?? 120; },
       },
     } },
-    '@/lib/stripe': {}, '@/lib/order-number': {}, '@/lib/email': {}, '@/lib/google-routes': { RouteCalculationError: class extends Error {} },
+    '@/lib/app-url': {}, '@/lib/stripe': {}, '@/lib/order-number': {}, '@/lib/email': {}, '@/lib/google-routes': { RouteCalculationError: class extends Error {} },
     'next/server': { NextResponse: { json: (body: any, init?: any) => ({ body, status: init?.status || 200 }) } },
     '@/lib/validations': validation, '@/lib/validation-errors': errors, '@/lib/pricing': pricing,
     '@/lib/trip-settlement': tripSettlement, '@prisma/client': prismaClient, zod,

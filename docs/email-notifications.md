@@ -76,8 +76,8 @@ or in-progress trip.
 - Company branding comes from admin settings; default is **Taxi Service**.
 - Notification/support address uses the configured company email first, then
   the private admin-email fallback. No fabricated admin address is used.
-- Links use the configured public app URL, public site URL or authentication URL.
-  Missing/invalid URLs hide buttons rather than producing a dead hash link.
+- Links use the address in `NEXT_PUBLIC_APP_URL`. A missing or invalid address
+  hides buttons rather than producing a dead hash link.
 - Reply-To is set for booking/contact notifications so replying does not depend
   on the transactional sender mailbox being monitored.
 - Real delivery requires a Resend API key and a verified sender. Without the

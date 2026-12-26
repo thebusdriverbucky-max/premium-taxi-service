@@ -20,6 +20,7 @@ function emailProvider(fails = false, configured = true, env: Record<string, str
         return fails ? { data: null, error: new Error('Mock delivery failure') } : { data: { id: 'mock-delivery' }, error: null };
       } };
     } },
+    './app-url': {},
     './email-templates': templates,
     './email-config': emailConfig,
   }, {
@@ -289,6 +290,7 @@ test('contact route answers 503 with company contact details instead of pretendi
 });
 
 function forgotPasswordRoute(env: Record<string, string>, calls: { lookups: number; persisted?: any; emails: any[] }, token = 'test-token') {
+  const process = { env: { NEXT_PUBLIC_APP_URL: 'https://taxi.example.test', ...env } };
   return loadIsolated('app/api/auth/forgot-password/route.ts', {
     'next/server': response,
     '@/lib/db': { db: {
@@ -300,10 +302,11 @@ function forgotPasswordRoute(env: Record<string, string>, calls: { lookups: numb
     } },
     zod,
     crypto: { __esModule: true, default: { randomBytes: () => ({ toString: () => token }), createHash } },
+    '@/lib/app-url': loadIsolated('lib/app-url.ts', {}, { process }),
     '@/lib/email': { sendPasswordResetEmail: async (...args: any[]) => { calls.emails.push(args); } },
     '@/lib/email-config': emailConfig,
     '@/lib/rate-limit': { checkRateLimit: async () => ({ success: true }) },
-  }, { process: { env: { NEXT_PUBLIC_APP_URL: 'https://taxi.example.test', ...env } } });
+  }, { process });
 }
 
 test('password reset uses configured company branding, a one-hour lifetime and stores only the token hash', async () => {
@@ -320,15 +323,17 @@ test('password reset uses configured company branding, a one-hour lifetime and s
   assert.equal(calls.emails[0][3], 'office@example.test');
 });
 
-test('password reset answers 503 before any user lookup when email is not configured', async () => {
-  const calls = { lookups: 0, persisted: undefined as any, emails: [] as any[] };
-  const route = forgotPasswordRoute({}, calls);
-  const result = await route.POST({ headers: { get: () => null }, json: async () => ({ email: 'alex@example.test' }) });
-  assert.equal(result.status, 503);
-  assert.deepEqual(plain(result.body), { code: 'EMAIL_NOT_CONFIGURED', message: 'Password reset by email is not available right now. Please contact us for help.' });
-  assert.equal(calls.lookups, 0);
-  assert.equal(calls.persisted, undefined);
-  assert.equal(calls.emails.length, 0);
+test('password reset answers 503 before any user lookup when email or the address of the site is not configured', async () => {
+  for (const env of [{}, { ...configuredEnv, NEXT_PUBLIC_APP_URL: '' }] as Record<string, string>[]) {
+    const calls = { lookups: 0, persisted: undefined as any, emails: [] as any[] };
+    const route = forgotPasswordRoute(env, calls);
+    const result = await route.POST({ headers: { get: () => null }, json: async () => ({ email: 'alex@example.test' }) });
+    assert.equal(result.status, 503);
+    assert.deepEqual(plain(result.body), { code: 'EMAIL_NOT_CONFIGURED', message: 'Password reset by email is not available right now. Please contact us for help.' });
+    assert.equal(calls.lookups, 0);
+    assert.equal(calls.persisted, undefined);
+    assert.equal(calls.emails.length, 0);
+  }
 });
 
 test('reset-password looks the token up by its SHA-256 hash and enforces the 8 character minimum', async () => {

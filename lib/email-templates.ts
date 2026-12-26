@@ -1,3 +1,5 @@
+import { getAppBaseUrl } from './app-url';
+
 // Shared, email-client-safe layout for every transactional email.
 // Solid background colours also work in clients that ignore gradients.
 export const emailTheme = {
@@ -29,8 +31,7 @@ function safeWebUrl(value: string): string | null {
 }
 
 export function getEmailAppUrl(path: string): string | null {
-  const base = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || '';
-  const safeBase = safeWebUrl(base);
+  const safeBase = safeWebUrl(getAppBaseUrl() ?? '');
   return safeBase ? new URL(path, new URL(safeBase).origin).href : null;
 }
 

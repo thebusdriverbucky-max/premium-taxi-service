@@ -107,8 +107,10 @@ function scanDirectory(directory) {
 
 scanDirectory(root);
 
+// Set by lib/auth.config.ts from NEXT_PUBLIC_APP_URL, so buyers do not have to.
+const derivedNames = new Set(["NEXTAUTH_URL"]);
 for (const name of directRuntimeNames) {
-  if (!manifestNames.has(name))
+  if (!manifestNames.has(name) && !derivedNames.has(name))
     fail(`runtime ENV ${name} is missing from the manifest`);
 }
 if (manifest.build?.destructiveReset !== null) {

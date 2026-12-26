@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db as prisma } from "@/lib/db";
 import { z } from "zod";
 import crypto from "crypto";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { getEmailDeliveryStatus } from "@/lib/email-config";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -19,8 +20,11 @@ export async function POST(req: Request) {
       return new NextResponse("Too Many Requests", { status: 429 });
     }
 
+    const appUrl = getAppBaseUrl();
+    if (!appUrl) console.error("Password reset needs NEXT_PUBLIC_APP_URL for the link in the email");
+
     // Checked before the user lookup so the response never depends on whether an account exists.
-    if (getEmailDeliveryStatus(process.env).state === "not-configured") {
+    if (!appUrl || getEmailDeliveryStatus(process.env).state === "not-configured") {
       return NextResponse.json(
         {
           code: "EMAIL_NOT_CONFIGURED",
@@ -55,7 +59,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${resetToken}`;
+    const resetUrl = `${appUrl}/reset-password?token=${resetToken}`;
 
     const settings = await prisma.storeSettings.findFirst({
       select: { companyName: true, storeEmail: true },

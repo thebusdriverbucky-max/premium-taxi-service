@@ -56,6 +56,7 @@ function bookingApi(options: BookingApiOptions = {}) {
   class RouteCalculationError extends Error {}
   const route = loadIsolated('app/api/trips/route.ts', {
     '@/lib/auth': { auth: async () => null },
+    '@/lib/app-url': { getAppBaseUrl: () => 'https://taxi.example.test' },
     '@/lib/rate-limit': { checkRateLimit: async () => ({ success: true }) },
     '@/lib/db': { db: {
       trip: {
@@ -102,7 +103,7 @@ function bookingApi(options: BookingApiOptions = {}) {
       return { distanceMeters: 10000, durationSeconds: 600 };
     } },
     '@/lib/pricing': pricing,
-  }, { process: { env: { NEXT_PUBLIC_APP_URL: 'https://taxi.example.test' } } });
+  });
   return { calls, post: (body: any) => route.POST({ headers: { get: () => null }, json: async () => body }) };
 }
 

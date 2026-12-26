@@ -5,7 +5,8 @@ import { loadIsolated } from './test-support/load-isolated';
 import { emailTripFixture } from './test-support/email-fixture';
 
 function isolated(env: Record<string, string> = { NEXT_PUBLIC_APP_URL: 'https://taxi.example.test' }) {
-  return loadIsolated<typeof templates>('lib/email-templates.ts', {}, { process: { env } });
+  const process = { env };
+  return loadIsolated<typeof templates>('lib/email-templates.ts', { './app-url': loadIsolated('lib/app-url.ts', {}, { process }) }, { process });
 }
 
 test('all email types use the same saturated gold, solid fallbacks, readable footer and table layout', () => {
@@ -167,8 +168,8 @@ test('unknown status is safe, and legacy status callers receive a consistent sho
   assert.doesNotMatch(html, /<script>|<b>Taxi<\/b>/);
 });
 
-test('app URL uses supported fallbacks and omits buttons instead of emitting broken or unsafe links', () => {
-  for (const key of ['NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_SITE_URL', 'NEXTAUTH_URL']) {
+test('links use the address of the site; without one buttons are omitted instead of emitting broken or unsafe links', () => {
+  for (const key of ['NEXT_PUBLIC_APP_URL', 'NEXTAUTH_URL']) {
     const email = isolated({ [key]: 'https://taxi.example.test/' });
     assert.equal(email.getEmailAppUrl('/admin/trips'), 'https://taxi.example.test/admin/trips');
     assert.match(email.buildAdminEmailHtml(emailTripFixture(), 'Taxi'), /href="https:\/\/taxi.example.test\/admin\/trips"/);
