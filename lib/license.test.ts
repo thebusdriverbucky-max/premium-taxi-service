@@ -31,7 +31,7 @@ function startSite(server: () => Promise<Response>, key = 'my-key') {
     },
   };
   const { isLicensed } = loadIsolated('lib/license.ts', {}, {
-    process: { env: { LICENSE_KEY: key } },
+    process: { env: { LICENSE_KEY: key, NEXT_PUBLIC_APP_URL: 'https://www.client.test' } },
     fetch: (url: string, init: any) => { site.questions.push({ url, ...JSON.parse(init.body) }); return site.server(); },
     AbortSignal: { timeout: (ms: number) => { site.patience = ms; } },
     setTimeout, Date,
@@ -50,7 +50,7 @@ test('without a key the site is closed and nobody is asked', async () => {
 test('a good license is asked about once an hour, and nobody waits for the renewal', async () => {
   const site = startSite(yes);
   assert.equal((await site.visit()).opened, true);
-  assert.deepEqual(site.questions, [{ url: 'https://license-server-phi-eight.vercel.app/api/validate', key: 'my-key', product: 'neo-taxi' }]);
+  assert.deepEqual(site.questions, [{ url: 'https://license-server-phi-eight.vercel.app/api/validate', key: 'my-key', product: 'neo-taxi', domain: 'https://www.client.test' }]);
 
   mock.timers.tick(59 * MINUTE);
   await site.visit();
