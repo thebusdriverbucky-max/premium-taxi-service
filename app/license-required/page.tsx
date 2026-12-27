@@ -27,7 +27,7 @@ export default function LicenseRequiredPage() {
           License Required
         </h1>
         <p style={{ color: '#6b7280', fontSize: '15px', lineHeight: '1.6', margin: '0 0 24px 0' }}>
-          This store requires a valid license to operate.
+          This website requires a valid license to operate.
           Please contact the developer to activate or renew your license.
         </p>
         <div style={{
@@ -40,17 +40,12 @@ export default function LicenseRequiredPage() {
         }}>
           License key invalid, revoked or used on another domain
         </div>
-        {process.env.NEXT_PUBLIC_SUPPORT_EMAIL && (
-          <p style={{ marginTop: '24px', fontSize: '13px', color: '#9ca3af' }}>
-            Contact:{' '}
-            <a
-              href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL}`}
-              style={{ color: '#2563eb' }}
-            >
-              {process.env.NEXT_PUBLIC_SUPPORT_EMAIL}
-            </a>
-          </p>
-        )}
+        <p style={{ marginTop: '24px', fontSize: '13px', color: '#9ca3af' }}>
+          Contact:{' '}
+          <a href="mailto:support@ownyourwebsite.app" style={{ color: '#2563eb' }}>
+            support@ownyourwebsite.app
+          </a>
+        </p>
       </div>
     </div>
   );

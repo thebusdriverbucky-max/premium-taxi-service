@@ -282,18 +282,6 @@
       "providerDocsUrl": null,
       "validation": { "type": "string", "minLength": 1 },
       "defaultAvailable": true
-    },
-    {
-      "name": "NEXT_PUBLIC_SUPPORT_EMAIL",
-      "required": false,
-      "feature": "presentation-fallbacks",
-      "secret": false,
-      "scope": "client",
-      "valueGroup": null,
-      "description": "Optional support address displayed on public fallback pages.",
-      "providerDocsUrl": null,
-      "validation": { "type": "email" },
-      "defaultAvailable": true
     }
   ],
   "aliases": [],
