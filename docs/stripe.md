@@ -1,4 +1,4 @@
-# Stripe Setup Instructions
+# Card payments with Stripe
 
 Stripe is optional. Skip this guide if the deployment accepts cash only. Cash
 bookings do not initialize the Stripe client and do not require Stripe secrets.
@@ -79,17 +79,21 @@ Vercel sends it as `Authorization: Bearer <CRON_SECRET>` when invoking the cron
 route. On another hosting provider, configure its scheduler to make the same
 authenticated `GET` request.
 
-Reconciliation checks at most 50 oldest unresolved Stripe trips per run. It is a
-safety net for delayed or missed delivery, not a replacement for the webhook.
+Reconciliation checks unresolved card trips from the last 7 days, at most 50 per
+run, oldest first, and leaves out checkouts Stripe already reported as expired.
+It is a safety net for delayed or missed delivery, not a replacement for the
+webhook. It also cancels card bookings whose Stripe Checkout never started (older
+than one hour), so a failed attempt does not stay pending in the admin panel.
 On Vercel Hobby, cron jobs are limited to one run per day and their execution
 time is not precise enough for immediate payment confirmation. Hobby is suitable
 only for personal, non-commercial demos and previews; use a commercially
 permitted Vercel plan or another suitable host for a production taxi business
 site.
 
-The same run retries up to 50 pending booking-email deliveries. Email delivery
-state is stored separately from payment state, so an email provider failure does
-not roll back a completed payment. Customer and admin messages use stable
+The same run retries up to 50 pending booking-email deliveries. The first
+successful settlement creates the delivery record in the same database
+transaction, and its state is stored separately from the payment, so an email
+provider failure neither rolls back nor repeats a completed payment. Customer and admin messages use stable
 idempotency keys when retried.
 
 ## 5. Understand browser confirmation
@@ -139,6 +143,15 @@ Verify all of the following before launch:
 
 Monitor webhook delivery failures in Stripe Dashboard after launch. A cron
 recovery run cannot replace correct webhook configuration.
+
+## Refunds
+
+The admin panel has no refund button. Issue card refunds in the Stripe Dashboard
+(Payments → select the payment → Refund). The `charge.refunded` webhook then
+updates the trip automatically: a partial refund marks the payment as partially
+refunded, and a full refund marks both the payment and the trip as refunded.
+Cash payments are settled outside the site, so refund them directly to the
+customer and update the trip status in the admin panel if needed.
 
 ## Configuration diagnostics and booking availability
 

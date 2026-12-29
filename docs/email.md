@@ -1,4 +1,29 @@
-# Transactional email catalogue
+# Email
+
+## Setup
+
+Email is sent through [Resend](https://resend.com) and is optional for a first
+deploy, but without it the site cannot send booking confirmations, password
+reset links, contact form messages, or trip status updates.
+
+- **`RESEND_API_KEY` is not set:** nothing is sent. The contact form and the
+  forgot-password page tell visitors that email is unavailable and show the
+  phone number and email from Admin → Settings, so fill those in. The admin
+  area shows a warning banner.
+- **`RESEND_API_KEY` is set but `EMAIL_FROM` is not:** mail is sent from
+  Resend's test sender (`onboarding@resend.dev`), which Resend delivers only to
+  your own Resend account email. Customers receive nothing, and the admin
+  banner says so.
+- **Both are set:** `EMAIL_FROM` must use a domain verified in Resend. The admin
+  panel can only check that the variables are present, so make a test booking
+  to confirm delivery.
+
+Card booking confirmations are kept in the email outbox and retried by the daily
+cron while the booking is recent (48 hours) or the ride is still upcoming, so
+configuring email shortly after a booking still delivers it. Cash booking
+emails are sent once, when the booking is made.
+
+## Design
 
 All active emails use one dark-and-gold layout, including admin notifications,
 customer bookings, status updates, contact messages and password reset. The base
@@ -15,7 +40,7 @@ Run the **email:preview** package command from the project directory:
 npm run email:preview
 ```
 
-Open [the generated gallery](../.email-preview/index.html) in a browser. It contains
+Then open `.email-preview/index.html` in a browser. The gallery contains
 14 examples, including cash/card booking variants, all six statuses, contact
 emails and password reset. The width toggle shows a 375px mobile preview.
 
@@ -34,7 +59,7 @@ by Git. The fake addresses and links are not usable production data.
 | Status update / customer   | An admin changes the trip status to a different value.                                                                                     | Human-friendly status, the same booking number as the original email, current payment status and driver name/phone when applicable. A driver-only edit does not currently trigger an email.                                                                                             |
 | Contact / admin            | The contact form passes validation and a recipient is configured.                                                                          | Sender, subject, multiline message and a reply button. Reply-To points to the sender.                                                                                                                                                                                                   |
 | Contact receipt / customer | The provider accepted the admin contact message.                                                                                           | “We have received your message. Our team will get back to you as soon as possible.” No guaranteed 24-hour response time. Reply-To points to the operator.                                                                                                                               |
-| Password reset / customer  | An existing account requests a reset.                                                                                                      | “This link is valid for 1 hour”, matching the persisted token expiry. The email uses the configured company name, not the old “Store” branding.                                                                                                                                         |
+| Password reset / customer  | An existing account requests a reset.                                                                                                      | “This link is valid for 1 hour”, matching the persisted token expiry. The email uses the configured company name.                                                                                                                                                                       |
 
 ### Booking details
 
@@ -46,8 +71,8 @@ by Git. The fake addresses and links are not usable production data.
 - The final stored price and actual currency are shown, rather than recalculating
   a quote inside the email. A recorded discount is explicitly identified as
   already included. Route distance and travel duration are labelled estimates.
-- The pickup date/time follows the existing server timezone, now explicitly
-  labelled (usually UTC on Vercel). It is **not** automatically converted to the
+- The pickup date/time follows the server timezone and is labelled with it
+  (usually UTC on Vercel). It is **not** automatically converted to the
   pickup location's timezone. Choosing a business timezone consistently across
   booking, admin UI and emails is a separate application-level decision.
 - A customer booking link shows public status; full personal details may require
@@ -84,11 +109,10 @@ or in-progress trip.
   API key the existing development behaviour only logs mock emails. A successful
   booking or test does **not** prove inbox delivery.
 - Stripe-driven failure, expiration and refund events update the payment/trip
-  state; they do **not** currently send separate status emails. The status email
-  trigger remains an admin status change. No new notification trigger or payment
-  action was added by this visual/content update.
-- Cash booking emails retain the existing immediate best-effort delivery flow;
-  card booking emails retain their existing retryable outbox/idempotency keys.
+  state; they do **not** send separate status emails. A status email goes out
+  only when an admin changes the trip status.
+- Cash booking emails are sent once, when the booking is made. Card booking
+  emails go through the outbox and are retried with the same idempotency keys.
 - Browser previews and regression tests do not certify rendering in every
   Gmail/Outlook/Apple Mail version or delivery/anti-spam behaviour.
 
