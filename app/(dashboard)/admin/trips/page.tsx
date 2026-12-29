@@ -207,7 +207,7 @@ export default function AdminTripsPage() {
 
       {totalPages > 1 && (
         <div className="mt-6 flex flex-col items-center gap-4">
-          <div className="flex justify-center gap-1 items-center">
+          <div className="flex flex-wrap justify-center gap-1 items-center">
             <Button
               variant="outline"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

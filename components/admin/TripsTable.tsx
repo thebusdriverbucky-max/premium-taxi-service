@@ -147,7 +147,7 @@ export default function TripsTable({ trips, onViewDetails, onUpdateStatus }: Tri
                 </span>
               </td>
               <td className="px-4 py-4">
-                <span className={`text-[10px] px-2 py-1 rounded-full font-medium uppercase ${trip.paymentStatus === "paid"
+                <span className={`text-[10px] px-2 py-1 rounded-full font-medium uppercase ${trip.paymentStatus === "PAID"
                   ? "bg-green-100 text-green-700"
                   : "bg-yellow-100 text-yellow-700"
                   }`}>
